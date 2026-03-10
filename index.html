@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="ha">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HausaPython IDE - Cibiyar Rubuta Python da Hausa</title>
+    <style>
+        :root {
+            /* Default Dark Theme (VSCode inspired) */
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #252526;
+            --bg-tertiary: #2d2d30;
+            --text-primary: #d4d4d4;
+            --text-secondary: #858585;
+            --accent-color: #007acc;
+            --accent-hover: #005a9e;
+            --border-color: #3e3e42;
+            --success-color: #4ec9b0;
+            --error-color: #f48771;
+            --warning-color: #dcdcaa;
+            --keyword-color: #569cd6;
+            --string-color: #ce9178;
+            --comment-color: #6a9955;
+            --function-color: #dcdcaa;
+            --number-color: #b5cea8;
+            --operator-color: #d4d4d4;
+            --line-number-color: #858585;
+            --selection-color: #264f78;
+            --cursor-color: #aeafad;
+            --hausasyntax-color: #c586c0;
+        }
+
+        /* PyCharm Theme */
+        [data-theme="pycharm"] {
+            --bg-primary: #2b2b2b;
+            --bg-secondary: #313335;
+            --bg-tertiary: #3c3f41;
+            --text-primary: #a9b7c6;
+            --text-secondary: #808080;
+            --accent-color: #4e807d;
+            --accent-hover: #3d6664;
+            --border-color: #323232;
+            --success-color: #6a8759;
+            --error-color: #cc7832;
+            --warning-color: #bbb529;
+            --keyword-color: #cc7832;
+            --string-color: #6a8759;
+            --comment-color: #808080;
+            --function-color: #ffc66d;
+            --number-color: #6897bb;
+            --operator-color: #a9b7c6;
+            --line-number-color: #606366;
+            --selection-color: #214283;
+            --cursor-color: #bbbbbb;
+            --hausasyntax-color: #9876aa;
+        }
+
+        /* Light Theme */
+        [data-theme="light"] {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f3f3;
+            --bg-tertiary: #e8e8e8;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --accent-color: #0078d4;
+            --accent-hover: #106ebe;
+            --border-color: #e0e0e0;
+            --success-color: #107c10;
+            --error-color: #d83b01;
+            --warning-color: #ffc107;
+            --keyword-color: #0000ff;
+            --string-color: #a31515;
+            --comment-color: #008000;
+            --function-color: #795e26;
+            --number-color: #098658;
+            --operator-color: #333333;
+            --line-number-color: #237893;
+            --selection-color: #add6ff;
+            --cursor-color: #000000;
+            --hausasyntax-color: #af00db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            height: 35px;
+            font-size: 13px;
+        }
+
+        .menu-item {
+            position: relative;
+            padding: 8px 12px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: background 0.2s;
+        }
+
+        .menu-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            min-width: 200px;
+            z-index: 1000;
+        }
+
+        .menu-item:hover .menu-dropdown {
+            display: block;
+        }
+
+        .menu-dropdown-item {
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-dropdown-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .menu-shortcut {
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .menu-separator {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 0;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 5px 10px;
+            gap: 10px;
+            height: 40px;
+        }
+
+        .toolbar-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 5px 12px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .toolbar-btn.primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .toolbar-btn.primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .theme-selector {
+            margin-left: auto;
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Main Container */
+        .main-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 10px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .file-tree {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .file-item {
+            padding: 5px 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 3px;
+            margin: 2px 0;
+        }
+
+        .file-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .file-item.active {
+            background: var(--selection-color);
+        }
+
+        .file-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Editor Area */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .tabs {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 8px 20px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            background: var(--bg-primary);
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .tab-close {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        .tab-close:hover {
+            background: var(--error-color);
+            color: white;
+        }
+
+        /* Code Editor */
+        .editor-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .line-numbers {
+            width: 50px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: 10px 5px;
+            text-align: right;
+            color: var(--line-number-color);
+            font-size: 14px;
+            line-height: 1.5;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .code-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: auto;
+        }
+
+        .code-editor {
+            width: 100%;
+            min-height: 100%;
+            padding: 10px;
+            background: transparent;
+            color: transparent;
+            caret-color: var(--cursor-color);
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 2;
+        }
+
+        .code-highlight {
+            width: 100%;
+            min-height: 100%;
+            padding: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow-x: auto;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Syntax Highlighting Classes */
+        .token-keyword { color: var(--keyword-color); font-weight: bold; }
+        .token-string { color: var(--string-color); }
+        .token-comment { color: var(--comment-color); font-style: italic; }
+        .token-function { color: var(--function-color); }
+        .token-number { color: var(--number-color); }
+        .token-operator { color: var(--operator-color); }
+        .token-hausasyntax { color: var(--hausasyntax-color); font-weight: bold; }
+        .token-error { 
+            text-decoration: underline wavy var(--error-color);
+            background: rgba(244, 135, 113, 0.2);
+        }
+
+        /* Terminal */
+        .terminal-container {
+            height: 200px;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .terminal-header {
+            background: var(--bg-secondary);
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .terminal-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .terminal-tab {
+            padding: 3px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            border-radius: 3px;
+        }
+
+        .terminal-tab.active {
+            background: var(--bg-primary);
+            color: var(--accent-color);
+        }
+
+        .terminal-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .terminal-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 2px 5px;
+        }
+
+        .terminal-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .terminal-content {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+
+        .terminal-line {
+            margin: 2px 0;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .terminal-prompt {
+            color: var(--success-color);
+            margin-right: 8px;
+        }
+
+        .terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            flex: 1;
+        }
+
+        .terminal-output {
+            color: var(--text-primary);
+        }
+
+        .terminal-error {
+            color: var(--error-color);
+        }
+
+        .terminal-success {
+            color: var(--success-color);
+        }
+
+        /* AI Assistant Panel */
+        .ai-panel {
+            position: fixed;
+            right: -400px;
+            top: 75px;
+            width: 400px;
+            height: calc(100vh - 275px);
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            box-shadow: -2px 0 8px rgba(0,0,0,0.3);
+            transition: right 0.3s ease;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ai-panel.open {
+            right: 0;
+        }
+
+        .ai-header {
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ai-title {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ai-close {
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .ai-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .ai-message {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 90%;
+        }
+
+        .ai-message.user {
+            background: var(--accent-color);
+            color: white;
+            margin-left: auto;
+        }
+
+        .ai-message.assistant {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+        }
+
+        .ai-input-area {
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .ai-send {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Documentation Panel */
+        .doc-panel {
+            position: fixed;
+            left: -500px;
+            top: 75px;
+            width: 500px;
+            height: calc(100vh - 275px);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            box-shadow: 2px 0 8px rgba(0,0,0,0.3);
+            transition: left 0.3s ease;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .doc-panel.open {
+            left: 0;
+        }
+
+        .doc-header {
+            padding: 15px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .doc-search {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .doc-search-input {
+            width: 100%;
+            padding: 8px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 4px;
+        }
+
+        .doc-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .doc-section {
+            margin-bottom: 30px;
+        }
+
+        .doc-section h3 {
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .doc-section h4 {
+            color: var(--function-color);
+            margin: 15px 0 10px 0;
+        }
+
+        .doc-code {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .doc-table th,
+        .doc-table td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+        }
+
+        .doc-table th {
+            background: var(--bg-tertiary);
+        }
+
+        /* GUI Preview Panel */
+        .gui-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 600px;
+            height: 500px;
+            background: #f0f0f0;
+            border: 2px solid #999;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .gui-panel.open {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .gui-header {
+            background: linear-gradient(to right, #0078d7, #106ebe);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+        }
+
+        .gui-title {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gui-close {
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+        }
+
+        .gui-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .gui-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f0f0f0;
+            position: relative;
+        }
+
+        .gui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 199;
+            display: none;
+        }
+
+        .gui-overlay.open {
+            display: block;
+        }
+
+        /* Tkinter Widgets Simulation */
+        .tk-widget {
+            margin: 10px;
+            padding: 8px 12px;
+            border: 1px solid #999;
+            background: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+        }
+
+        .tk-button {
+            background: #e1e1e1;
+            cursor: pointer;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .tk-button:hover {
+            background: #d4d4d4;
+        }
+
+        .tk-entry {
+            border: 1px solid #7f9db9;
+            background: white;
+            min-width: 150px;
+        }
+
+        .tk-label {
+            background: transparent;
+            border: none;
+            font-weight: normal;
+        }
+
+        .tk-frame {
+            border: 2px groove #ccc;
+            padding: 10px;
+            background: #f5f5f5;
+        }
+
+        .tk-text {
+            min-height: 100px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--accent-color);
+            color: white;
+            padding: 5px 15px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 300;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-width: 400px;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .modal-btn.primary {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .modal-btn.secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Error Tooltip */
+        .error-tooltip {
+            position: absolute;
+            background: var(--error-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            z-index: 50;
+            max-width: 300px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Syntax Error Underline */
+        .syntax-error-line {
+            background: rgba(244, 135, 113, 0.1);
+            position: absolute;
+            left: 0;
+            right: 0;
+            pointer-events: none;
+        }
+
+        /* Search Box */
+        .search-box {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 4px;
+            display: none;
+            z-index: 50;
+        }
+
+        .search-box.open {
+            display: block;
+        }
+
+        .search-input {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 5px;
+            width: 200px;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- Menu Bar -->
+    <div class="menu-bar">
+        <div class="menu-item">
+            Fayil (File)
+            <div class="menu-dropdown">
+                <div class="menu-dropdown-item" onclick="newFile()">
+                    <span>Sabon Fayil (New File)</span>
+                    <span class="menu-shortcut">Ctrl+N</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="openFile()">
+                    <span>Bude Fayil (Open)</span>
+                    <span class="menu-shortcut">Ctrl+O</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="saveFile()">
+                    <span>Adana (Save)</span>
+                    <span class="menu-shortcut">Ctrl+S</span>
+                </div>
+                <div class="menu-separator"></div>
+                <div class="menu-dropdown-item" onclick="exitApp()">
+                    <span>Fita (Exit)</span>
+                    <span class="menu-shortcut">Alt+F4</span>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            Gyara (Edit)
+            <div class="menu-dropdown">
+                <div class="menu-dropdown-item" onclick="undo()">
+                    <span>Juyawa (Undo)</span>
+                    <span class="menu-shortcut">Ctrl+Z</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="redo()">
+                    <span>Maimaitawa (Redo)</span>
+                    <span class="menu-shortcut">Ctrl+Y</span>
+                </div>
+                <div class="menu-separator"></div>
+                <div class="menu-dropdown-item" onclick="cut()">
+                    <span>Yanka (Cut)</span>
+                    <span class="menu-shortcut">Ctrl+X</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="copy()">
+                    <span>Kwafi (Copy)</span>
+                    <span class="menu-shortcut">Ctrl+C</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="paste()">
+                    <span>Manna (Paste)</span>
+                    <span class="menu-shortcut">Ctrl+V</span>
+                </div>
+                <div class="menu-separator"></div>
+                <div class="menu-dropdown-item" onclick="findReplace()">
+                    <span>Nemo/Sauya (Find/Replace)</span>
+                    <span class="menu-shortcut">Ctrl+H</span>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            Duba (View)
+            <div class="menu-dropdown">
+                <div class="menu-dropdown-item" onclick="toggleSidebar()">
+                    <span>Sidebar</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="toggleTerminal()">
+                    <span>Terminal</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="toggleAIPanel()">
+                    <span>AI Mataimaki</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="toggleDocs()">
+                    <span>Dokumentation</span>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            Gudanar (Run)
+            <div class="menu-dropdown">
+                <div class="menu-dropdown-item" onclick="runCode()">
+                    <span>Gudanar Code</span>
+                    <span class="menu-shortcut">F5</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="debugCode()">
+                    <span>Bincike (Debug)</span>
+                    <span class="menu-shortcut">F9</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="runGUI()">
+                    <span>Gudanar GUI</span>
+                </div>
+            </div>
+        </div>
+        <div class="menu-item">
+            Taimako (Help)
+            <div class="menu-dropdown">
+                <div class="menu-dropdown-item" onclick="showDocs()">
+                    <span>Dokumentation</span>
+                    <span class="menu-shortcut">F1</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="showShortcuts()">
+                    <span>Keyboard Shortcuts</span>
+                </div>
+                <div class="menu-dropdown-item" onclick="aboutApp()">
+                    <span>Game da HausaPython</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <button class="toolbar-btn primary" onclick="runCode()" title="Gudanar Code (F5)">
+            ▶ Gudanar
+        </button>
+        <button class="toolbar-btn" onclick="runGUI()" title="Gudanar GUI">
+            🖥 GUI
+        </button>
+        <button class="toolbar-btn" onclick="debugCode()" title="Bincike (Debug)">
+            🐛 Bincike
+        </button>
+        <button class="toolbar-btn" onclick="toggleAIPanel()" title="AI Mataimaki">
+            🤖 AI
+        </button>
+        <button class="toolbar-btn" onclick="toggleDocs()" title="Dokumentation">
+            📚 Docs
+        </button>
+        <div class="theme-selector">
+            <button class="toolbar-btn" onclick="setTheme('dark')" title="VSCode Theme">
+                🌙 VSCode
+            </button>
+            <button class="toolbar-btn" onclick="setTheme('pycharm')" title="PyCharm Theme">
+                🐍 PyCharm
+            </button>
+            <button class="toolbar-btn" onclick="setTheme('light')" title="Light Theme">
+                ☀️ Haske
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">EXPLORER</div>
+            <div class="file-tree" id="fileTree">
+                <div class="file-item active" onclick="switchTab('main')">
+                    <span class="file-icon">🐍</span>
+                    <span>main.hpy</span>
+                </div>
+                <div class="file-item" onclick="switchTab('gui_example')">
+                    <span class="file-icon">🖥</span>
+                    <span>gui_example.hpy</span>
+                </div>
+                <div class="file-item" onclick="switchTab('calculator')">
+                    <span class="file-icon">🧮</span>
+                    <span>calculator.hpy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Editor Area -->
+        <div class="editor-area">
+            <div class="tabs" id="tabs">
+                <div class="tab active" data-file="main">
+                    <span>main.hpy</span>
+                    <span class="tab-close" onclick="closeTab('main')">×</span>
+                </div>
+            </div>
+
+            <div class="editor-container">
+                <div class="line-numbers" id="lineNumbers">1</div>
+                <div class="code-wrapper">
+                    <div class="code-highlight" id="codeHighlight"></div>
+                    <textarea class="code-editor" id="codeEditor" spellcheck="false" placeholder="# Rubuta code naka a nan... (Write your code here)"></textarea>
+                </div>
+            </div>
+
+            <!-- Terminal -->
+            <div class="terminal-container" id="terminal">
+                <div class="terminal-header">
+                    <div class="terminal-tabs">
+                        <div class="terminal-tab active" onclick="switchTerminal('output')">OUTPUT</div>
+                        <div class="terminal-tab" onclick="switchTerminal('problems')">PROBLEMS</div>
+                        <div class="terminal-tab" onclick="switchTerminal('debug')">DEBUG CONSOLE</div>
+                    </div>
+                    <div class="terminal-actions">
+                        <button class="terminal-btn" onclick="clearTerminal()" title="Clear">🗑</button>
+                        <button class="terminal-btn" onclick="toggleTerminal()" title="Close">✕</button>
+                    </div>
+                </div>
+                <div class="terminal-content" id="terminalContent">
+                    <div class="terminal-line">
+                        <span class="terminal-prompt">HausaPython&gt;</span>
+                        <input type="text" class="terminal-input" id="terminalInput" placeholder="Shigar da umarni... (Enter command)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant Panel -->
+    <div class="ai-panel" id="aiPanel">
+        <div class="ai-header">
+            <div class="ai-title">
+                <span>🤖</span>
+                <span>AI Mataimaki</span>
+            </div>
+            <div class="ai-close" onclick="toggleAIPanel()">✕</div>
+        </div>
+        <div class="ai-content" id="aiContent">
+            <div class="ai-message assistant">
+                <strong>Sannu! Ni ne AI mataimakin HausaPython.</strong><br><br>
+                Na iya taimaka maka:<br>
+                • Rubuta code a Hausa<br>
+                • Gyara kuskure (errors)<br>
+                • Bayyana syntax<br>
+                • Taimaka da Tkinter GUI<br><br>
+                Tambayi ni abin da kake so!
+            </div>
+        </div>
+        <div class="ai-input-area">
+            <input type="text" class="ai-input" id="aiInput" placeholder="Tambayi AI... (Ask AI...)">
+            <button class="ai-send" onclick="sendAIMessage()">Aika</button>
+        </div>
+    </div>
+
+    <!-- Documentation Panel -->
+    <div class="doc-panel" id="docPanel">
+        <div class="doc-header">
+            <div class="doc-title">📚 Dokumentation na HausaPython</div>
+            <div class="ai-close" onclick="toggleDocs()">✕</div>
+        </div>
+        <div class="doc-search">
+            <input type="text" class="doc-search-input" id="docSearch" placeholder="Nemo a cikin docs..." onkeyup="searchDocs()">
+        </div>
+        <div class="doc-content" id="docContent">
+            <!-- Content will be loaded dynamically -->
+        </div>
+    </div>
+
+    <!-- GUI Preview Panel -->
+    <div class="gui-overlay" id="guiOverlay" onclick="closeGUI()"></div>
+    <div class="gui-panel" id="guiPanel">
+        <div class="gui-header">
+            <div class="gui-title">
+                <span>🖥</span>
+                <span>Tkinter GUI Preview</span>
+            </div>
+            <div class="gui-close" onclick="closeGUI()">✕</div>
+        </div>
+        <div class="gui-content" id="guiContent">
+            <!-- GUI widgets will be rendered here -->
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-item">
+            <span id="statusLang">HausaPython</span>
+            <span id="statusEncoding">UTF-8</span>
+            <span id="statusLine">Line 1, Col 1</span>
+        </div>
+        <div class="status-item">
+            <span id="statusTheme">VSCode Theme</span>
+            <span id="statusReady">Ready</span>
+        </div>
+    </div>
+
+    <!-- Error Tooltip -->
+    <div class="error-tooltip" id="errorTooltip"></div>
+
+    <!-- Search Box -->
+    <div class="search-box" id="searchBox">
+        <input type="text" class="search-input" id="searchInput" placeholder="Nemo...">
+        <button onclick="findNext()">Na gaba</button>
+        <button onclick="findPrev()">Na baya</button>
+        <button onclick="closeSearch()">✕</button>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header" id="modalHeader">Title</div>
+            <div class="modal-body" id="modalBody">Content</div>
+            <div class="modal-footer" id="modalFooter">
+                <button class="modal-btn secondary" onclick="closeModal()">Rufe</button>
+                <button class="modal-btn primary" onclick="confirmModal()">Tabbatar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        // HausaPython IDE JavaScript
+
+        // ==================== HAUSA TO PYTHON TRANSLATION DICTIONARY ====================
+        const hausaKeywords = {
+            // Control Flow
+            'idan': 'if',
+            'ko': 'elif',
+            'in_ba_haka_ba': 'else',
+            'domin': 'for',
+            'yayin_da': 'while',
+            'dawo': 'return',
+            'tsayawa': 'break',
+            'ci_gaba': 'continue',
+            'gwada': 'try',
+            'kama': 'except',
+            'a_karshe': 'finally',
+            'tura': 'raise',
+            'tabbatar': 'assert',
+            'tare_da': 'with',
+            'azaman': 'as',
+            'lamba': 'lambda',
+            'wuce': 'pass',
+            'cire': 'del',
+            'daga': 'from',
+            'shigo': 'import',
+            'kamar': 'class',
+            'ayyana': 'def',
+            'nuna': 'print',
+            'shigar': 'input',
+            'tsara': 'format',
+            'range': 'range',
+            'jerin': 'list',
+            'majmuni': 'set',
+            'kamus': 'dict',
+            'tuple': 'tuple',
+            'lamba_tam': 'int',
+            'rubutu': 'str',
+            'tabbataccen': 'bool',
+            'float': 'float',
+            'none': 'None',
+            'gaskiya': 'True',
+            'karya': 'False',
+            'kuma': 'and',
+            'ko_kuma': 'or',
+            'ba': 'not',
+            'cikin': 'in',
+            'ba_cikin': 'not in',
+            'ne': 'is',
+            'ba_ni_ba': 'is not',
+            'sauke': 'open',
+            'karanta': 'read',
+            'rubuta_fayil': 'write',
+            'rufe': 'close',
+            'tsarin': 'len',
+            'nauyi': 'type',
+            'jerar': 'enumerate',
+            'zipped': 'zip',
+            'mapa': 'map',
+            'tace': 'filter',
+            'suma': 'sum',
+            'min': 'min',
+            'max': 'max',
+            'gyara': 'sorted',
+            'juyar': 'reversed',
+            'kara_ciki': 'append',
+            'cire_ciki': 'remove',
+            'shigar_ciki': 'insert',
+            'fifita': 'pop',
+            'share': 'clear',
+            'kwafa': 'copy',
+            'haɗa': 'join',
+            'raba': 'split',
+            'fara_da': 'startswith',
+            'kare_da': 'endswith',
+            'mayar': 'replace',
+            'samu': 'find',
+            'manyan_haruffa': 'upper',
+            'kananan_haruffa': 'lower',
+            'alkawari': 'promise',
+            'jira': 'await',
+            'async': 'async',
+            'yield': 'yield',
+            'global': 'global',
+            'nonlocal': 'nonlocal',
+        };
+
+        // Reverse mapping for error messages
+        const pythonToHausa = Object.fromEntries(
+            Object.entries(hausaKeywords).map(([k, v]) => [v, k])
+        );
+
+        // ==================== TKINTER GUI SIMULATION ====================
+        const tkinterWidgets = {
+            'Tk': { tag: 'div', class: 'tk-frame', default: { width: '400', height: '300', title: 'HausaPython GUI' } },
+            'Frame': { tag: 'div', class: 'tk-frame' },
+            'Label': { tag: 'div', class: 'tk-label' },
+            'Button': { tag: 'button', class: 'tk-button tk-widget' },
+            'Entry': { tag: 'input', class: 'tk-entry tk-widget' },
+            'Text': { tag: 'div', class: 'tk-text tk-widget' },
+            'Checkbutton': { tag: 'input', class: 'tk-widget', type: 'checkbox' },
+            'Radiobutton': { tag: 'input', class: 'tk-widget', type: 'radio' },
+            'Listbox': { tag: 'select', class: 'tk-widget', multiple: true },
+            'Menu': { tag: 'div', class: 'menu-bar' },
+            'Canvas': { tag: 'canvas', class: 'tk-widget' },
+        };
+
+        // ==================== STATE MANAGEMENT ====================
+        let currentTheme = 'dark';
+        let currentFile = 'main';
+        let files = {
+            'main': {
+                name: 'main.hpy',
+                content: `# Sannu zuwa HausaPython!
+# Wannan shine babban fayil na HausaPython
+
+ayyana gaishewa(suna):
+    nuna(f"Sannu, {suna}!")
+    dawo "Barka da zuwa"
+
+idan __name__ == "__main__":
+    suna = shigar("Shigar da sunanka: ")
+    sakamako = gaishewa(suna)
+    nuna(sakamako)
+
+    # Jerin lambobi
+    lambobi = [1, 2, 3, 4, 5]
+    domin lamba cikin lambobi:
+        nuna(f"Lamba: {lamba}")
+`,
+                language: 'hausapython'
+            },
+            'gui_example': {
+                name: 'gui_example.hpy',
+                content: `# Misalin Tkinter GUI a HausaPython
+shigo tkinter daga *
+
+# Samar da fensar
+fensa = Tk()
+fensa.title("HausaPython GUI")
+fensa.geometry("400x300")
+
+# Ƙara Label
+label = Label(fensa, text="Sannu! Wannan GUI ne.")
+label.pack()
+
+# Ƙara Entry
+shigarwa = Entry(fensa)
+shigarwa.pack()
+
+# Ayyana aiki
+def gaishewa():
+    suna = shigarwa.get()
+    nuna(f"Sannu, {suna}!")
+
+# Ƙara Button
+button = Button(fensa, text="Gaishewa", umarni=gaishewa)
+button.pack()
+
+# Gudanar
+fensa.mainloop()
+`,
+                language: 'hausapython'
+            },
+            'calculator': {
+                name: 'calculator.hpy',
+                content: `# Kalkuleta mai sauki a HausaPython
+
+ayyana kalkuleta():
+    nuna("=== HausaPython Kalkuleta ===")
+
+    lamba1 = float(shigar("Shigar da lamba ta farko: "))
+    aiki = shigar("Shigar da aiki (+, -, *, /): ")
+    lamba2 = float(shigar("Shigar da lamba ta biyu: "))
+
+    idan aiki == "+":
+        sakamako = lamba1 + lamba2
+    ko aiki == "-":
+        sakamako = lamba1 - lamba2
+    ko aiki == "*":
+        sakamako = lamba1 * lamba2
+    ko aiki == "/":
+        idan lamba2 != 0:
+            sakamako = lamba1 / lamba2
+        in_ba_haka_ba:
+            nuna("Kuskure: Ba a iya raba da sifili!")
+            dawo
+    in_ba_haka_ba:
+        nuna("Aiki ba daidai ba!")
+        dawo
+
+    nuna(f"Sakamako: {sakamako}")
+
+kalkuleta()
+`,
+                language: 'hausapython'
+            }
+        };
+        let tabs = ['main'];
+        let undoStack = [];
+        let redoStack = [];
+        let terminalHistory = [];
+        let currentTerminalTab = 'output';
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initEditor();
+            initTerminal();
+            initDocs();
+            updateLineNumbers();
+            highlightSyntax();
+            setupEventListeners();
+        });
+
+        function initEditor() {
+            const editor = document.getElementById('codeEditor');
+            const file = files[currentFile];
+            if (file) {
+                editor.value = file.content;
+            }
+        }
+
+        function initTerminal() {
+            const terminalInput = document.getElementById('terminalInput');
+            terminalInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    executeCommand(this.value);
+                    this.value = '';
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            const editor = document.getElementById('codeEditor');
+
+            editor.addEventListener('input', function() {
+                saveToUndoStack();
+                syncScroll();
+                highlightSyntax();
+                updateLineNumbers();
+                files[currentFile].content = this.value;
+            });
+
+            editor.addEventListener('scroll', syncScroll);
+            editor.addEventListener('keydown', handleEditorKeydown);
+            editor.addEventListener('click', updateCursorPosition);
+
+            // AI input
+            document.getElementById('aiInput').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') sendAIMessage();
+            });
+        }
+
+        function handleEditorKeydown(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                insertText('    ');
+            } else if (e.key === 'Enter') {
+                handleEnterKey(e);
+            } else if (e.ctrlKey || e.metaKey) {
+                handleShortcut(e);
+            }
+            updateCursorPosition();
+        }
+
+        function handleShortcut(e) {
+            switch(e.key) {
+                case 's':
+                    e.preventDefault();
+                    saveFile();
+                    break;
+                case 'n':
+                    e.preventDefault();
+                    newFile();
+                    break;
+                case 'o':
+                    e.preventDefault();
+                    openFile();
+                    break;
+                case 'z':
+                    e.preventDefault();
+                    undo();
+                    break;
+                case 'y':
+                    e.preventDefault();
+                    redo();
+                    break;
+                case 'h':
+                    e.preventDefault();
+                    findReplace();
+                    break;
+                case 'F5':
+                case 'f5':
+                    e.preventDefault();
+                    runCode();
+                    break;
+            }
+        }
+
+        function insertText(text) {
+            const editor = document.getElementById('codeEditor');
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            editor.value = editor.value.substring(0, start) + text + editor.value.substring(end);
+            editor.selectionStart = editor.selectionEnd = start + text.length;
+            highlightSyntax();
+        }
+
+        function handleEnterKey(e) {
+            const editor = document.getElementById('codeEditor');
+            const cursorPos = editor.selectionStart;
+            const textBefore = editor.value.substring(0, cursorPos);
+            const textAfter = editor.value.substring(cursorPos);
+
+            const lines = textBefore.split('\n');
+            const currentLine = lines[lines.length - 1];
+            const indent = currentLine.match(/^[\t ]*/)[0];
+
+            // Check if we need extra indent (after colon)
+            const needsExtraIndent = /:\s*$/.test(currentLine);
+            const extraIndent = needsExtraIndent ? '    ' : '';
+
+            e.preventDefault();
+            insertText('\n' + indent + extraIndent);
+        }
+
+        function syncScroll() {
+            const editor = document.getElementById('codeEditor');
+            const highlight = document.getElementById('codeHighlight');
+            const lineNumbers = document.getElementById('lineNumbers');
+
+            highlight.scrollTop = editor.scrollTop;
+            highlight.scrollLeft = editor.scrollLeft;
+            lineNumbers.scrollTop = editor.scrollTop;
+        }
+
+        function updateLineNumbers() {
+            const editor = document.getElementById('codeEditor');
+            const lineNumbers = document.getElementById('lineNumbers');
+            const lines = editor.value.split('\n').length;
+            lineNumbers.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('\n');
+        }
+
+        function updateCursorPosition() {
+            const editor = document.getElementById('codeEditor');
+            const cursorPos = editor.selectionStart;
+            const textBefore = editor.value.substring(0, cursorPos);
+            const lines = textBefore.split('\n');
+            const currentLine = lines.length;
+            const currentCol = lines[lines.length - 1].length + 1;
+            document.getElementById('statusLine').textContent = `Line ${currentLine}, Col ${currentCol}`;
+        }
+
+        // ==================== SYNTAX HIGHLIGHTING ====================
+        function highlightSyntax() {
+            const editor = document.getElementById('codeEditor');
+            const highlight = document.getElementById('codeHighlight');
+            let code = editor.value;
+
+            // Escape HTML
+            code = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+            // Track error positions
+            const errors = checkSyntaxErrors(code);
+
+            // Highlight comments first (to avoid highlighting inside them)
+            code = code.replace(/(#.*$)/gm, '<span class="token-comment">$1</span>');
+
+            // Highlight strings
+            code = code.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="token-string">$1</span>');
+
+            // Highlight Hausa keywords
+            const hausaPattern = new RegExp('\\b(' + Object.keys(hausaKeywords).join('|') + ')\\b', 'g');
+            code = code.replace(hausaPattern, '<span class="token-hausasyntax">$1</span>');
+
+            // Highlight Python keywords
+            const pythonKeywords = ['if', 'elif', 'else', 'for', 'while', 'def', 'class', 'return', 'import', 'from', 'try', 'except', 'finally', 'with', 'as', 'lambda', 'pass', 'break', 'continue', 'raise', 'assert', 'del', 'global', 'nonlocal', 'yield', 'async', 'await'];
+            const pythonPattern = new RegExp('\\b(' + pythonKeywords.join('|') + ')\\b', 'g');
+            code = code.replace(pythonPattern, '<span class="token-keyword">$1</span>');
+
+            // Highlight functions
+            code = code.replace(/\\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(\()/g, '<span class="token-function">$1</span>$2');
+
+            // Highlight numbers
+            code = code.replace(/\\b(\d+\.?\d*)\\b/g, '<span class="token-number">$1</span>');
+
+            // Highlight operators
+            const operators = ['+', '-', '*', '/', '=', '==', '!=', '<', '>', '<=', '>=', '\+', '-', '\*', '/', '%', '\*\*', '//', '&', '|', '^', '~', '<<', '>>'];
+            code = code.replace(/([+\-*/%=<>!&|^~])/g, '<span class="token-operator">$1</span>');
+
+            // Mark errors
+            errors.forEach(error => {
+                const line = error.line;
+                const lines = code.split('\n');
+                if (lines[line - 1]) {
+                    lines[line - 1] = '<span class="syntax-error-line" style="position:absolute; left:0; right:0; height:1.5em; background:rgba(244,135,113,0.1);"></span>' + lines[line - 1];
+                }
+            });
+
+            highlight.innerHTML = code;
+        }
+
+        // ==================== SYNTAX ERROR CHECKING ====================
+        function checkSyntaxErrors(code) {
+            const errors = [];
+            const lines = code.split('\n');
+            let indentStack = [0];
+
+            lines.forEach((line, index) => {
+                const trimmed = line.trim();
+                const indent = line.search(/\S/);
+
+                // Check for invalid indentation
+                if (indent > 0 && indent % 4 !== 0) {
+                    errors.push({
+                        line: index + 1,
+                        message: 'Matsakaicin indent ba daidai ba (ya kamata ya kasance na 4)',
+                        type: 'error'
+                    });
+                }
+
+                // Check for unmatched parentheses in Hausa
+                const openParens = (trimmed.match(/\(/g) || []).length;
+                const closeParens = (trimmed.match(/\)/g) || []).length;
+                if (openParens !== closeParens) {
+                    errors.push({
+                        line: index + 1,
+                        message: 'Banda da ba a daidaita ba (Unmatched parentheses)',
+                        type: 'error'
+                    });
+                }
+
+                // Check for colon after control statements in Hausa
+                const controlStatements = ['idan', 'ko', 'in_ba_haka_ba', 'yayin_da', 'domin', 'ayyana', 'kamar', 'gwada', 'kama', 'a_karshe', 'tare_da'];
+                const hasControl = controlStatements.some(stmt => trimmed.startsWith(stmt));
+                if (hasControl && !trimmed.endsWith(':') && !trimmed.includes('#')) {
+                    // Check if next line is indented
+                    if (index < lines.length - 1) {
+                        const nextLine = lines[index + 1];
+                        const nextIndent = nextLine.search(/\S/);
+                        if (nextIndent > indent) {
+                            errors.push({
+                                line: index + 1,
+                                message: 'Ana bukatar colon (:) bayan magana mai sarrafa',
+                                type: 'error'
+                            });
+                        }
+                    }
+                }
+
+                // Check for undefined Hausa keywords
+                const words = trimmed.split(/\s+/);
+                words.forEach(word => {
+                    if (/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(word) && 
+                        !hausaKeywords[word] && 
+                        !['True', 'False', 'None', 'print', 'input', 'range', 'len', 'str', 'int', 'float', 'list', 'dict', 'set', 'tuple'].includes(word) &&
+                        !word.startsWith('__')) {
+                        // This could be a custom variable, not necessarily an error
+                    }
+                });
+            });
+
+            return errors;
+        }
+
+        // ==================== FILE OPERATIONS ====================
+        function newFile() {
+            const name = prompt('Sunan sabon fayil (New file name):', 'sabon_fayil.hpy');
+            if (name) {
+                const id = 'file_' + Date.now();
+                files[id] = { name: name, content: '# Sabon fayil\n', language: 'hausapython' };
+                addTab(id, name);
+                switchTab(id);
+                updateFileTree();
+            }
+        }
+
+        function openFile() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.hpy,.py,.txt';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const id = 'file_' + Date.now();
+                        files[id] = { name: file.name, content: e.target.result, language: 'hausapython' };
+                        addTab(id, file.name);
+                        switchTab(id);
+                        updateFileTree();
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function saveFile() {
+            const file = files[currentFile];
+            if (file) {
+                const blob = new Blob([file.content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = file.name;
+                a.click();
+                URL.revokeObjectURL(url);
+                showTerminalOutput(`An adana fayil: ${file.name}`, 'success');
+            }
+        }
+
+        function addTab(id, name) {
+            if (!tabs.includes(id)) {
+                tabs.push(id);
+                const tabsContainer = document.getElementById('tabs');
+                const tab = document.createElement('div');
+                tab.className = 'tab';
+                tab.setAttribute('data-file', id);
+                tab.innerHTML = `
+                    <span>${name}</span>
+                    <span class="tab-close" onclick="closeTab('${id}')">×</span>
+                `;
+                tab.onclick = function(e) {
+                    if (!e.target.classList.contains('tab-close')) {
+                        switchTab(id);
+                    }
+                };
+                tabsContainer.appendChild(tab);
+            }
+        }
+
+        function switchTab(id) {
+            // Save current content
+            files[currentFile].content = document.getElementById('codeEditor').value;
+
+            // Update active states
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.tab[data-file="${id}"]`)?.classList.add('active');
+
+            document.querySelectorAll('.file-item').forEach(f => f.classList.remove('active'));
+            // Update file tree active state
+
+            currentFile = id;
+            const file = files[id];
+            if (file) {
+                document.getElementById('codeEditor').value = file.content;
+                highlightSyntax();
+                updateLineNumbers();
+            }
+        }
+
+        function closeTab(id) {
+            if (tabs.length > 1) {
+                const index = tabs.indexOf(id);
+                tabs = tabs.filter(t => t !== id);
+                document.querySelector(`.tab[data-file="${id}"]`)?.remove();
+
+                if (currentFile === id) {
+                    const newIndex = Math.min(index, tabs.length - 1);
+                    switchTab(tabs[newIndex]);
+                }
+
+                delete files[id];
+                updateFileTree();
+            }
+        }
+
+        function updateFileTree() {
+            const tree = document.getElementById('fileTree');
+            tree.innerHTML = '';
+            Object.keys(files).forEach(id => {
+                const item = document.createElement('div');
+                item.className = 'file-item' + (id === currentFile ? ' active' : '');
+                item.onclick = () => switchTab(id);
+                item.innerHTML = `
+                    <span class="file-icon">🐍</span>
+                    <span>${files[id].name}</span>
+                `;
+                tree.appendChild(item);
+            });
+        }
+
+        // ==================== EDIT OPERATIONS ====================
+        function saveToUndoStack() {
+            const editor = document.getElementById('codeEditor');
+            undoStack.push(editor.value);
+            if (undoStack.length > 50) undoStack.shift();
+            redoStack = [];
+        }
+
+        function undo() {
+            if (undoStack.length > 0) {
+                const editor = document.getElementById('codeEditor');
+                redoStack.push(editor.value);
+                editor.value = undoStack.pop();
+                highlightSyntax();
+                updateLineNumbers();
+            }
+        }
+
+        function redo() {
+            if (redoStack.length > 0) {
+                const editor = document.getElementById('codeEditor');
+                undoStack.push(editor.value);
+                editor.value = redoStack.pop();
+                highlightSyntax();
+                updateLineNumbers();
+            }
+        }
+
+        function cut() {
+            const editor = document.getElementById('codeEditor');
+            const start = editor.selectionStart;
+            const end = editor.selectionEnd;
+            const selectedText = editor.value.substring(start, end);
+            navigator.clipboard.writeText(selectedText);
+            editor.value = editor.value.substring(0, start) + editor.value.substring(end);
+            highlightSyntax();
+            updateLineNumbers();
+        }
+
+        function copy() {
+            const editor = document.getElementById('codeEditor');
+            const selectedText = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+            navigator.clipboard.writeText(selectedText);
+        }
+
+        function paste() {
+            navigator.clipboard.readText().then(text => {
+                insertText(text);
+            });
+        }
+
+        function findReplace() {
+            document.getElementById('searchBox').classList.toggle('open');
+            document.getElementById('searchInput').focus();
+        }
+
+        // ==================== THEME MANAGEMENT ====================
+        function setTheme(theme) {
+            document.body.setAttribute('data-theme', theme);
+            currentTheme = theme;
+            const themeNames = {
+                'dark': 'VSCode Theme',
+                'pycharm': 'PyCharm Theme',
+                'light': 'Light Theme'
+            };
+            document.getElementById('statusTheme').textContent = themeNames[theme];
+        }
+
+        // ==================== TERMINAL OPERATIONS ====================
+        function executeCommand(command) {
+            const terminal = document.getElementById('terminalContent');
+
+            // Add command to history
+            const cmdLine = document.createElement('div');
+            cmdLine.className = 'terminal-line';
+            cmdLine.innerHTML = `<span class="terminal-prompt">HausaPython&gt;</span><span>${command}</span>`;
+            terminal.insertBefore(cmdLine, terminal.lastElementChild);
+
+            // Process command
+            let output = '';
+            const cmd = command.trim().toLowerCase();
+
+            if (cmd === 'taimako' || cmd === 'help') {
+                output = `\nAvailable Commands (Umarnin da ake samu):\n` +
+                        `  gudanar, run - Gudanar da code\n` +
+                        `  adana, save - Adana fayil\n` +
+                        `  sabon, new - Sabon fayil\n` +
+                        `  wuce, exit - Fita\n` +
+                        `  taimako, help - Nuna wannan taimako\n`;
+            } else if (cmd === 'gudanar' || cmd === 'run') {
+                runCode();
+                output = 'Ana gudanar da code...';
+            } else if (cmd === 'adana' || cmd === 'save') {
+                saveFile();
+                output = 'An adana fayil.';
+            } else if (cmd === 'sabon' || cmd === 'new') {
+                newFile();
+                output = 'An kirkiri sabon fayil.';
+            } else if (cmd === 'wuce' || cmd === 'exit') {
+                output = 'Sai anjima! (Goodbye!)';
+            } else if (cmd.startsWith('print ') || cmd.startsWith('nuna ')) {
+                const text = command.replace(/^(print|nuna)\s*/, '');
+                output = eval(text) || text;
+            } else {
+                try {
+                    // Try to execute as HausaPython
+                    const pythonCode = translateToPython(command);
+                    output = eval(pythonCode) || 'An gudanar da umarni.';
+                } catch (e) {
+                    output = `Kuskure: ${e.message}`;
+                }
+            }
+
+            if (output) {
+                showTerminalOutput(output, 'output');
+            }
+        }
+
+        function showTerminalOutput(text, type = 'output') {
+            const terminal = document.getElementById('terminalContent');
+            const lines = text.split('\n');
+
+            lines.forEach(line => {
+                const div = document.createElement('div');
+                div.className = 'terminal-line';
+                div.innerHTML = `<span class="terminal-${type}">${line}</span>`;
+                terminal.insertBefore(div, terminal.lastElementChild);
+            });
+
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearTerminal() {
+            const terminal = document.getElementById('terminalContent');
+            terminal.innerHTML = `
+                <div class="terminal-line">
+                    <span class="terminal-prompt">HausaPython&gt;</span>
+                    <input type="text" class="terminal-input" id="terminalInput" placeholder="Shigar da umarni...">
+                </div>
+            `;
+            initTerminal();
+        }
+
+        function switchTerminal(tab) {
+            currentTerminalTab = tab;
+            document.querySelectorAll('.terminal-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function toggleTerminal() {
+            const terminal = document.getElementById('terminal');
+            terminal.style.display = terminal.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.style.display = sidebar.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // ==================== CODE EXECUTION ====================
+        function translateToPython(hausaCode) {
+            let pythonCode = hausaCode;
+
+            // Replace Hausa keywords with Python
+            Object.keys(hausaKeywords).forEach(hausa => {
+                const python = hausaKeywords[hausa];
+                const regex = new RegExp('\\b' + hausa + '\\b', 'g');
+                pythonCode = pythonCode.replace(regex, python);
+            });
+
+            return pythonCode;
+        }
+
+        function runCode() {
+            const editor = document.getElementById('codeEditor');
+            const hausaCode = editor.value;
+
+            showTerminalOutput('>>> Ana fassara HausaPython zuwa Python...', 'output');
+
+            try {
+                const pythonCode = translateToPython(hausaCode);
+                showTerminalOutput('>>> An gudanar da code:', 'success');
+
+                // Capture console.log output
+                const originalLog = console.log;
+                let output = [];
+                console.log = function(...args) {
+                    output.push(args.join(' '));
+                    originalLog.apply(console, args);
+                };
+
+                // Execute (in a safe way for demo)
+                try {
+                    // For demo purposes, we'll simulate execution
+                    simulateExecution(hausaCode);
+                } catch (e) {
+                    showTerminalOutput(`Kuskure (Error): ${e.message}`, 'error');
+                }
+
+                console.log = originalLog;
+
+                if (output.length > 0) {
+                    output.forEach(line => showTerminalOutput(line, 'output'));
+                }
+
+            } catch (error) {
+                showTerminalOutput(`Kuskure na fassara: ${error.message}`, 'error');
+            }
+        }
+
+        function simulateExecution(code) {
+            // Simple simulation of HausaPython execution
+            const lines = code.split('\n');
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+
+                // Simulate print statements
+                if (trimmed.startsWith('nuna(') || trimmed.startsWith('print(')) {
+                    const match = trimmed.match(/nuna\s*\((.*)\)/) || trimmed.match(/print\s*\((.*)\)/);
+                    if (match) {
+                        let content = match[1];
+                        // Handle f-strings
+                        if (content.startsWith('f"') || content.startsWith("f'")) {
+                            content = content.slice(2, -1);
+                            // Simple variable substitution simulation
+                            content = content.replace(/\{([^}]+)\}/g, '[value]');
+                        } else if ((content.startsWith('"') && content.endsWith('"')) || 
+                                   (content.startsWith("'") && content.endsWith("'"))) {
+                            content = content.slice(1, -1);
+                        }
+                        showTerminalOutput(content, 'output');
+                    }
+                }
+
+                // Simulate input
+                if (trimmed.includes('shigar(') || trimmed.includes('input(')) {
+                    showTerminalOutput('[An jira shigarwa (Waiting for input)...]', 'output');
+                }
+
+                // Simulate variable assignment display
+                if (trimmed.startsWith('sakamako') && trimmed.includes('=')) {
+                    showTerminalOutput('[An adana daraja a cikin sakamako]', 'output');
+                }
+            });
+        }
+
+        function debugCode() {
+            showTerminalOutput('>>> Bincike (Debug) mode activated', 'success');
+            showTerminalOutput('>>> Duba kuskure a cikin code...', 'output');
+
+            const editor = document.getElementById('codeEditor');
+            const code = editor.value;
+            const errors = checkSyntaxErrors(code);
+
+            if (errors.length === 0) {
+                showTerminalOutput('✓ Babu kuskure da aka samu! (No errors found!)', 'success');
+            } else {
+                errors.forEach(err => {
+                    showTerminalOutput(`Line ${err.line}: ${err.message}`, 'error');
+                });
+            }
+        }
+
+        function runGUI() {
+            const editor = document.getElementById('codeEditor');
+            const code = editor.value;
+
+            // Check if code contains Tkinter
+            if (code.includes('Tk()') || code.includes('tkinter')) {
+                showTerminalOutput('>>> Ana gudanar da Tkinter GUI...', 'success');
+                renderGUI(code);
+            } else {
+                showModal('GUI Preview', 'Ba a samu Tkinter code ba. Da fatan za a rubuta GUI code da farko.', 'warning');
+            }
+        }
+
+        function renderGUI(code) {
+            const guiContent = document.getElementById('guiContent');
+            guiContent.innerHTML = '';
+
+            // Simple parser for Tkinter code
+            const lines = code.split('\n');
+            let currentContainer = guiContent;
+            const containers = [guiContent];
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+
+                // Parse widget creation
+                if (trimmed.includes('=') && trimmed.includes('(')) {
+                    const match = trimmed.match(/(\w+)\s*=\s*(\w+)\s*\((.*)\)/);
+                    if (match) {
+                        const [, varName, widgetType, args] = match;
+                        const widget = createWidget(widgetType, args);
+                        if (widget) {
+                            currentContainer.appendChild(widget);
+                        }
+                    }
+                }
+
+                // Parse pack/grid
+                if (trimmed.includes('.pack(') || trimmed.includes('.grid(')) {
+                    // Widget already added
+                }
+            });
+
+            // If no widgets parsed, show default
+            if (guiContent.children.length === 0) {
+                guiContent.innerHTML = `
+                    <div class="tk-widget tk-label">Sannu! Wannan GUI preview ne.</div>
+                    <input class="tk-widget tk-entry" placeholder="Shigar da rubutu...">
+                    <button class="tk-widget tk-button">Danna ni</button>
+                `;
+            }
+
+            document.getElementById('guiOverlay').classList.add('open');
+            document.getElementById('guiPanel').classList.add('open');
+        }
+
+        function createWidget(type, args) {
+            const widgetInfo = tkinterWidgets[type];
+            if (!widgetInfo) return null;
+
+            const elem = document.createElement(widgetInfo.tag);
+            elem.className = widgetInfo.class || 'tk-widget';
+
+            if (widgetInfo.type) elem.type = widgetInfo.type;
+            if (widgetInfo.multiple) elem.multiple = true;
+
+            // Parse arguments for text/content
+            const textMatch = args.match(/text\s*=\s*["']([^"']+)["']/);
+            if (textMatch) {
+                if (type === 'Entry') {
+                    elem.placeholder = textMatch[1];
+                } else {
+                    elem.textContent = textMatch[1];
+                }
+            }
+
+            return elem;
+        }
+
+        function closeGUI() {
+            document.getElementById('guiOverlay').classList.remove('open');
+            document.getElementById('guiPanel').classList.remove('open');
+        }
+
+        // ==================== AI ASSISTANT ====================
+        function toggleAIPanel() {
+            document.getElementById('aiPanel').classList.toggle('open');
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const content = document.getElementById('aiContent');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'ai-message user';
+            userMsg.textContent = message;
+            content.appendChild(userMsg);
+
+            input.value = '';
+            content.scrollTop = content.scrollHeight;
+
+            // Generate AI response
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'ai-message assistant';
+                aiMsg.innerHTML = response;
+                content.appendChild(aiMsg);
+                content.scrollTop = content.scrollHeight;
+            }, 500);
+        }
+
+        function generateAIResponse(message) {
+            const lowerMsg = message.toLowerCase();
+
+            // Check for HausaPython syntax questions
+            if (lowerMsg.includes('idan') || lowerMsg.includes('if')) {
+                return `<strong>Magana mai sarrafa (Control Statement):</strong><br><br>
+                        A HausaPython, ana amfani da <code>idan</code> maimakon <code>if</code>:<br>
+                        <div class="doc-code">idan yanayi == gaskiya:<br>    nuna("Gaskiya ne")<br>in_ba_haka_ba:<br>    nuna("Karya ne")</div>`;
+            }
+
+            if (lowerMsg.includes('ayyana') || lowerMsg.includes('def') || lowerMsg.includes('function')) {
+                return `<strong>Ayyana aiki (Define function):</strong><br><br>
+                        Ana amfani da <code>ayyana</code> don ƙirƙira aiki:<br>
+                        <div class="doc-code">ayyana gaishewa(suna):<br>    nuna(f"Sannu, {suna}!")<br>    dawo "Barka da zuwa"</div>`;
+            }
+
+            if (lowerMsg.includes('gui') || lowerMsg.includes('tkinter')) {
+                return `<strong>Tkinter GUI a HausaPython:</strong><br><br>
+                        <div class="doc-code">shigo tkinter daga *<br><br>fensa = Tk()<br>fensa.title("HausaPython")<br><br>label = Label(fensa, text="Sannu!")<br>label.pack()<br><br>fensa.mainloop()</div>`;
+            }
+
+            if (lowerMsg.includes('kuskure') || lowerMsg.includes('error')) {
+                return `<strong>Gyara kuskure (Error handling):</strong><br><br>
+                        Ana amfani da <code>gwada</code> da <code>kama</code>:<br>
+                        <div class="doc-code">gwada:<br>    lamba = int(shigar("Shigar da lamba: "))<br>kama ValueError:<br>    nuna("Lamba ba daidai ba!")<br>a_karshe:<br>    nuna("An gama")</div>`;
+            }
+
+            if (lowerMsg.includes('jerin') || lowerMsg.includes('list')) {
+                return `<strong>Jerin (List):</strong><br><br>
+                        <div class="doc-code">sunaye = ["Ahmad", "Fatima", "Ibrahim"]<br>domin suna cikin sunaye:<br>    nuna(suna)<br><br># Ƙara abu<br>sunaye.kara_ciki("Zainab")</div>`;
+            }
+
+            // General responses
+            if (lowerMsg.includes('sannu') || lowerMsg.includes('hello') || lowerMsg.includes('hi')) {
+                return `Sannu! Na iya taimaka maka da:<br>
+                        • Bayyana syntax na HausaPython<br>
+                        • Taimaka da kuskure<br>
+                        • Ba da misalai na code<br>
+                        • Taimako da Tkinter GUI<br><br>
+                        Me zan taimake ka da shi?`;
+            }
+
+            if (lowerMsg.includes('taimako') || lowerMsg.includes('help')) {
+                return `Abubuwan da na iya yi:<br><br>
+                        1. <strong>Syntax:</strong> Tambayi game da kalmomin HausaPython<br>
+                        2. <strong>Kuskure:</strong> Bayyana kuskure da kyautata<br>
+                        3. <strong>GUI:</strong> Taimako da Tkinter<br>
+                        4. <strong>Misalai:</strong> Ba da misalai na code<br><br>
+                        Ka tambayi abin da kake bukata!`;
+            }
+
+            // Default response
+            return `Na fahimci tambayarka. A HausaPython, munfi amfani da Hausa maimakon Turanci don sauƙaƙe rubuta code ga masu amfani da Hausa.<br><br>
+                    Tambayi ni game da:<br>
+                    • <code>idan</code> (if statements)<br>
+                    • <code>ayyana</code> (functions)<br>
+                    • <code>jerin</code> (lists)<br>
+                    • <code>gwada/kama</code> (error handling)<br>
+                    • Tkinter GUI`;
+        }
+
+        // ==================== DOCUMENTATION ====================
+        function toggleDocs() {
+            document.getElementById('docPanel').classList.toggle('open');
+        }
+
+        function initDocs() {
+            const content = document.getElementById('docContent');
+            content.innerHTML = `
+                <div class="doc-section">
+                    <h3>Gabatarwa (Introduction)</h3>
+                    <p>HausaPython wani harshe ne na programming da aka yi amfani da Hausa a matsayin syntax. Yana sauƙaƙe rubuta code ga masu amfani da Hausa.</p>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Maganganu masu Sarrafa (Control Statements)</h3>
+                    <table class="doc-table">
+                        <tr><th>Hausa</th><th>Python</th><th>Bayani</th></tr>
+                        <tr><td>idan</td><td>if</td><td>Sharta (Condition)</td></tr>
+                        <tr><td>ko</td><td>elif</td><td>Ko kuma idan (Else if)</td></tr>
+                        <tr><td>in_ba_haka_ba</td><td>else</td><td>In ba haka ba (Else)</td></tr>
+                        <tr><td>yayin_da</td><td>while</td><td>Maimaitawa yayin da (While loop)</td></tr>
+                        <tr><td>domin</td><td>for</td><td>Maimaitawa domin (For loop)</td></tr>
+                    </table>
+
+                    <h4>Misali:</h4>
+                    <div class="doc-code">idan shekara >= 18:<br>    nuna("Baƙin ciki, zaka iya zabe!")<br>in_ba_haka_ba:<br>    nuna("Yi haƙuri, ba ka isa ba.")</div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Ayyuka (Functions)</h3>
+                    <table class="doc-table">
+                        <tr><th>Hausa</th><th>Python</th></tr>
+                        <tr><td>ayyana</td><td>def</td></tr>
+                        <tr><td>dawo</td><td>return</td></tr>
+                        <tr><td>lamba</td><td>lambda</td></tr>
+                    </table>
+
+                    <h4>Misali:</h4>
+                    <div class="doc-code">ayyana karba(suna, shekara):<br>    nuna(f"Sannu {suna}, kai na {shekara}")<br>    dawo "An gama"</div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Jerin da Kamus (Data Structures)</h3>
+                    <table class="doc-table">
+                        <tr><th>Hausa</th><th>Python</th></tr>
+                        <tr><td>jerin</td><td>list</td></tr>
+                        <tr><td>tuple</td><td>tuple</td></tr>
+                        <tr><td>kamus</td><td>dict</td></tr>
+                        <tr><td>majmuni</td><td>set</td></tr>
+                    </table>
+
+                    <h4>Hanyoyin Jerin:</h4>
+                    <div class="doc-code">kasa = ["Nigeria", "Niger", "Ghana"]<br>kasa.kara_ciki("Chad")  # append<br>kasa.cire_ciki("Niger")  # remove<br>tsarin(kasa)  # len</div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Fayiloli (File Operations)</h3>
+                    <table class="doc-table">
+                        <tr><th>Hausa</th><th>Python</th></tr>
+                        <tr><td>sauke</td><td>open</td></tr>
+                        <tr><td>karanta</td><td>read</td></tr>
+                        <tr><td>rubuta_fayil</td><td>write</td></tr>
+                        <tr><td>rufe</td><td>close</td></tr>
+                    </table>
+
+                    <h4>Misali:</h4>
+                    <div class="doc-code">fayil = sauke("data.txt", "r")<br>bayani = fayil.karanta()<br>nuna(bayani)<br>fayil.rufe()</div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Gyara Kuskure (Error Handling)</h3>
+                    <table class="doc-table">
+                        <tr><th>Hausa</th><th>Python</th></tr>
+                        <tr><td>gwada</td><td>try</td></tr>
+                        <tr><td>kama</td><td>except</td></tr>
+                        <tr><td>a_karshe</td><td>finally</td></tr>
+                        <tr><td>tura</td><td>raise</td></tr>
+                    </table>
+
+                    <h4>Misali:</h4>
+                    <div class="doc-code">gwada:<br>    lamba = int(shigar("Shigar da lamba: "))<br>    sakamako = 100 / lamba<br>kama ZeroDivisionError:<br>    nuna("Ba a iya raba da sifili!")<br>kama ValueError:<br>    nuna("Da fatan za a shigar da lamba!")<br>a_karshe:<br>    nuna("An gama aiki")</div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Tkinter GUI</h3>
+                    <p>HausaPython yana goyon bayan Tkinter don ƙirƙira GUI.</p>
+
+                    <h4>Mahimman Widgets:</h4>
+                    <table class="doc-table">
+                        <tr><th>Hausa/English</th><th>Bayani</th></tr>
+                        <tr><td>Tk()</td><td>Fensar babba</td></tr>
+                        <tr><td>Label</td><td>Alamar rubutu</td></tr>
+                        <tr><td>Button</td><td>Mabani</td></tr>
+                        <tr><td>Entry</td><td>Sashin shigarwa</td></tr>
+                        <tr><td>Text</td><td>Yankin rubutu mai yawa</td></tr>
+                        <tr><td>Frame</td><td>Yanki</td></tr>
+                    </table>
+
+                    <h4>Misalin GUI:</h4>
+                    <div class="doc-code">shigo tkinter daga *<br><br>fensa = Tk()<br>fensa.title("HausaPython App")<br>fensa.geometry("300x200")<br><br>Label(fensa, text="Sannu!").pack()<br><br>shigarwa = Entry(fensa)<br>shigarwa.pack()<br><br>def gaishewa():<br>    suna = shigarwa.get()<br>    nuna(f"Sannu, {suna}!")<br><br>Button(fensa, text="Gaishewa", umarni=gaishewa).pack()<br><br>fensa.mainloop()</div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Shawarwari (Tips)</h3>
+                    <ul>
+                        <li>Amfani da <code>nuna()</code> maimakon <code>print()</code></li>
+                        <li>Amfani da <code>shigar()</code> maimakon <code>input()</code></li>
+                        <li>Kowane block ya kamata ya kasance mai indent na 4 spaces</li>
+                        <li>Amfani da <code>#</code> don comments</li>
+                        <li>Tabbatar da amfani da <code>:</code> a ƙarshen control statements</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        function searchDocs() {
+            const searchTerm = document.getElementById('docSearch').value.toLowerCase();
+            const sections = document.querySelectorAll('.doc-section');
+
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                section.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        // ==================== MODAL ====================
+        function showModal(title, content, type = 'info') {
+            document.getElementById('modalHeader').textContent = title;
+            document.getElementById('modalBody').innerHTML = content;
+            document.getElementById('modalOverlay').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('open');
+        }
+
+        function confirmModal() {
+            closeModal();
+        }
+
+        // ==================== HELP FUNCTIONS ====================
+        function showShortcuts() {
+            const content = `
+                <table class="doc-table">
+                    <tr><th>Shortcut</th><th>Aiki</th></tr>
+                    <tr><td>Ctrl+N</td><td>Sabon fayil</td></tr>
+                    <tr><td>Ctrl+O</td><td>Bude fayil</td></tr>
+                    <tr><td>Ctrl+S</td><td>Adana fayil</td></tr>
+                    <tr><td>Ctrl+Z</td><td>Juyawa (Undo)</td></tr>
+                    <tr><td>Ctrl+Y</td><td>Maimaitawa (Redo)</td></tr>
+                    <tr><td>Ctrl+H</td><td>Nemo/Sauya</td></tr>
+                    <tr><td>F5</td><td>Gudanar code</td></tr>
+                    <tr><td>F9</td><td>Bincike (Debug)</td></tr>
+                    <tr><td>F1</td><td>Dokumentation</td></tr>
+                    <tr><td>Tab</td><td>Indent</td></tr>
+                </table>
+            `;
+            showModal('Keyboard Shortcuts', content);
+        }
+
+        function aboutApp() {
+            const content = `
+                <p><strong>HausaPython IDE v1.0</strong></p>
+                <p>Cibiyar rubuta code na HausaPython tare da:</p>
+                <ul>
+                    <li>Syntax highlighting na Hausa</li>
+                    <li>Gyara kuskure kai-tsaye</li>
+                    <li>Taimako na AI</li>
+                    <li>Tkinter GUI simulation</li>
+                    <li>Theme switching (VSCode/PyCharm)</li>
+                    <li>Dokumentation mai yawa</li>
+                </ul>
+                <p>© 2024 HausaPython Project</p>
+            `;
+            showModal('Game da HausaPython', content);
+        }
+
+        function exitApp() {
+            if (confirm('Kana ka son fita? (Do you want to exit?)')) {
+                window.close();
+                // If can't close, show message
+                showTerminalOutput('Sai anjima! (Goodbye!)', 'success');
+            }
+        }
+
+        // Keyboard shortcuts for search
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+                closeGUI();
+                document.getElementById('searchBox').classList.remove('open');
+            }
+            if (e.key === 'F1') {
+                e.preventDefault();
+                toggleDocs();
+            }
+        });
+    </script>
+</body>
+</html>
